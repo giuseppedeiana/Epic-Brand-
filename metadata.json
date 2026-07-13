@@ -1,0 +1,6 @@
+{
+  "name": "White-Label B2B Supplements Portal",
+  "description": "Portatle privato B2B per palestre per l'ordinazione di integratori in white-label.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

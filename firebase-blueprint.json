@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "Gym": {
+      "title": "Gym",
+      "description": "Represents a gym partner registered on the B2B portal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the gym" },
+        "nomePalestra": { "type": "string", "description": "Name of the gym" },
+        "nomeTitolare": { "type": "string", "description": "Owner / representative's full name" },
+        "email": { "type": "string", "format": "email", "description": "Corporate email address" },
+        "password": { "type": "string", "description": "Plain-text login password" },
+        "telefono": { "type": "string", "description": "Contact telephone number" },
+        "indirizzoSpedizione": { "type": "string", "description": "Shipping address for direct delivery" },
+        "logoUrl": { "type": "string", "format": "uri", "description": "Web URL of the gym's logo" },
+        "statoAccount": { "type": "string", "enum": ["Attivo", "Inattivo"], "description": "Status of the gym account" }
+      },
+      "required": ["id", "nomePalestra", "nomeTitolare", "email", "password", "indirizzoSpedizione", "statoAccount"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A white-label supplement product manufactured in Germany",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the product" },
+        "nomeProdotto": { "type": "string", "description": "Product name" },
+        "descrizione": { "type": "string", "description": "Detailed product description and characteristics" },
+        "prezzoFabbricaListino": { "type": "number", "description": "Standard B2B factory wholesale price" },
+        "prezzoFabbricaScontato": { "type": "number", "description": "Discounted B2B factory wholesale price (e.g. with 5% partner discount)" },
+        "immagineUrl": { "type": "string", "format": "uri", "description": "Product placeholder image URL" },
+        "pdfCertificatoUrl": { "type": "string", "description": "Link/ID to the product quality/purity analysis certificate" }
+      },
+      "required": ["id", "nomeProdotto", "descrizione", "prezzoFabbricaListino", "prezzoFabbricaScontato", "immagineUrl", "pdfCertificatoUrl"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "An item included in a B2B batch order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "productId": { "type": "string" },
+        "nomeProdotto": { "type": "string" },
+        "prezzoUnitario": { "type": "number" },
+        "quantita": { "type": "integer" }
+      },
+      "required": ["id", "orderId", "productId", "nomeProdotto", "prezzoUnitario", "quantita"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A B2B purchase order placed by a partner gym",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Order code (e.g., ORD-1001)" },
+        "gymId": { "type": "string", "description": "Referenced gym's unique identifier" },
+        "gymNome": { "type": "string", "description": "Cache of the gym name for presentation" },
+        "gymLogoUrl": { "type": "string", "format": "uri", "description": "Cache of the gym logo URL for presentation" },
+        "data": { "type": "string", "format": "date-time", "description": "Order placement date time" },
+        "statoOrdine": { "type": "string", "enum": ["Ricevuto", "In Attesa di Bonifico", "Pagato", "Spedito"], "description": "Fulfillment status of the order" },
+        "totale": { "type": "number", "description": "Total order amount in Euros" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/entities/OrderItem" },
+          "description": "List of ordered supplement products"
+        }
+      },
+      "required": ["id", "gymId", "gymNome", "gymLogoUrl", "data", "statoOrdine", "totale", "items"]
+    },
+    "EmailLog": {
+      "title": "EmailLog",
+      "description": "An automated email notification logged inside the app's timeline",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "destinatario": { "type": "string", "format": "email" },
+        "tipo": { "type": "string", "enum": ["Notifica Amministratore", "Conferma Cliente"] },
+        "oggetto": { "type": "string" },
+        "corpo": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "destinatario", "tipo", "oggetto", "corpo"]
+    }
+  },
+  "firestore": {
+    "gyms": {
+      "schema": "Gym",
+      "description": "Collection of partner gym profiles"
+    },
+    "products": {
+      "schema": "Product",
+      "description": "Catalog of available supplement products"
+    },
+    "orders": {
+      "schema": "Order",
+      "description": "Catalog of wholesale orders placed by gyms"
+    },
+    "emails": {
+      "schema": "EmailLog",
+      "description": "Timeline log of all system emails sent to partners/admins"
+    }
+  }
+}
