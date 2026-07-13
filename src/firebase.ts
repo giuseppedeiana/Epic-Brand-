@@ -7,20 +7,18 @@ import {
   getDoc,
   setDoc,
   writeBatch,
-  query,
-  orderBy
 } from "firebase/firestore";
 import fs from "fs";
 import path from "path";
 import { Gym, Product, Order, EmailLog } from "./types";
 
 enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
+  CREATE = "create",
+  UPDATE = "update",
+  DELETE = "delete",
+  LIST = "list",
+  GET = "get",
+  WRITE = "write",
 }
 
 interface FirestoreErrorInfo {
@@ -37,24 +35,24 @@ interface FirestoreErrorInfo {
       providerId?: string | null;
       email?: string | null;
     }[];
-  }
+  };
 }
 
 function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: null, // Since we are backend operations, no client-side user context here
+      userId: null,
       email: null,
       emailVerified: null,
       isAnonymous: null,
       tenantId: null,
-      providerInfo: []
+      providerInfo: [],
     },
     operationType,
-    path
+    path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  console.error("Firestore Error: ", JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
 
@@ -82,7 +80,7 @@ const initialProducts: Product[] = [
     prezzoFabbricaListino: 9.26,
     prezzoFabbricaScontato: 8.80,
     immagineUrl: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=400&auto=format&fit=crop",
-    pdfCertificatoUrl: "#certificato-creatina"
+    pdfCertificatoUrl: "#certificato-creatina",
   },
   {
     id: "prod-2",
@@ -91,7 +89,7 @@ const initialProducts: Product[] = [
     prezzoFabbricaListino: 19.00,
     prezzoFabbricaScontato: 18.05,
     immagineUrl: "https://images.unsplash.com/photo-1579758629938-03607ccdbaba?q=80&w=400&auto=format&fit=crop",
-    pdfCertificatoUrl: "#certificato-proteine"
+    pdfCertificatoUrl: "#certificato-proteine",
   },
   {
     id: "prod-3",
@@ -100,7 +98,7 @@ const initialProducts: Product[] = [
     prezzoFabbricaListino: 15.50,
     prezzoFabbricaScontato: 14.72,
     immagineUrl: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=400&auto=format&fit=crop",
-    pdfCertificatoUrl: "#certificato-bcaa"
+    pdfCertificatoUrl: "#certificato-bcaa",
   },
   {
     id: "prod-4",
@@ -109,8 +107,8 @@ const initialProducts: Product[] = [
     prezzoFabbricaListino: 12.00,
     prezzoFabbricaScontato: 11.40,
     immagineUrl: "https://images.unsplash.com/photo-1611926653458-09294b3142bf?q=80&w=400&auto=format&fit=crop",
-    pdfCertificatoUrl: "#certificato-omega3"
-  }
+    pdfCertificatoUrl: "#certificato-omega3",
+  },
 ];
 
 const initialGyms: Gym[] = [
@@ -123,7 +121,7 @@ const initialGyms: Gym[] = [
     telefono: "+39 345 6789101",
     indirizzoSpedizione: "Via Roma 42, Milano (MI) 20121",
     logoUrl: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=80&auto=format&fit=crop",
-    statoAccount: "Attivo"
+    statoAccount: "Attivo",
   },
   {
     id: "gym-2",
@@ -134,7 +132,7 @@ const initialGyms: Gym[] = [
     telefono: "+39 02 9876543",
     indirizzoSpedizione: "Corso Vittorio Emanuele II 110, Torino (TO) 10121",
     logoUrl: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=80&w=80&auto=format&fit=crop",
-    statoAccount: "Attivo"
+    statoAccount: "Attivo",
   },
   {
     id: "gym-3",
@@ -145,8 +143,8 @@ const initialGyms: Gym[] = [
     telefono: "+39 333 4445556",
     indirizzoSpedizione: "Viale Umbria 15, Roma (RM) 00185",
     logoUrl: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=80&auto=format&fit=crop",
-    statoAccount: "Inattivo"
-  }
+    statoAccount: "Inattivo",
+  },
 ];
 
 const initialOrders: Order[] = [
@@ -165,7 +163,7 @@ const initialOrders: Order[] = [
         productId: "prod-1",
         nomeProdotto: "Creatina Monoidrato 100% Pura 1kg",
         prezzoUnitario: 8.80,
-        quantita: 20
+        quantita: 20,
       },
       {
         id: "item-2",
@@ -173,9 +171,9 @@ const initialOrders: Order[] = [
         productId: "prod-2",
         nomeProdotto: "Proteine concentrate del Siero del Latte (Whey) 1kg",
         prezzoUnitario: 18.05,
-        quantita: 10
-      }
-    ]
+        quantita: 10,
+      },
+    ],
   },
   {
     id: "ORD-1002",
@@ -192,7 +190,7 @@ const initialOrders: Order[] = [
         productId: "prod-2",
         nomeProdotto: "Proteine concentrate del Siero del Latte (Whey) 1kg",
         prezzoUnitario: 18.05,
-        quantita: 10
+        quantita: 10,
       },
       {
         id: "item-4",
@@ -200,10 +198,10 @@ const initialOrders: Order[] = [
         productId: "prod-4",
         nomeProdotto: "Omega 3 Premium Concentrato 120 softgel",
         prezzoUnitario: 11.40,
-        quantita: 15
-      }
-    ]
-  }
+        quantita: 15,
+      },
+    ],
+  },
 ];
 
 // Seed Firestore DB helper
@@ -257,8 +255,8 @@ export async function getProducts(): Promise<Product[]> {
   try {
     const snap = await getDocs(collection(db, path));
     const products: Product[] = [];
-    snap.forEach((doc) => {
-      products.push(doc.data() as Product);
+    snap.forEach((docSnap) => {
+      products.push(docSnap.data() as Product);
     });
     return products;
   } catch (error) {
@@ -273,8 +271,8 @@ export async function getGyms(): Promise<Gym[]> {
   try {
     const snap = await getDocs(collection(db, path));
     const gyms: Gym[] = [];
-    snap.forEach((doc) => {
-      gyms.push(doc.data() as Gym);
+    snap.forEach((docSnap) => {
+      gyms.push(docSnap.data() as Gym);
     });
     return gyms;
   } catch (error) {
@@ -319,8 +317,8 @@ export async function getOrders(): Promise<Order[]> {
   try {
     const snap = await getDocs(collection(db, path));
     const orders: Order[] = [];
-    snap.forEach((doc) => {
-      orders.push(doc.data() as Order);
+    snap.forEach((docSnap) => {
+      orders.push(docSnap.data() as Order);
     });
     // Sort orders by data descending
     orders.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
@@ -367,8 +365,8 @@ export async function getEmailLogs(): Promise<EmailLog[]> {
   try {
     const snap = await getDocs(collection(db, path));
     const emails: EmailLog[] = [];
-    snap.forEach((doc) => {
-      emails.push(doc.data() as EmailLog);
+    snap.forEach((docSnap) => {
+      emails.push(docSnap.data() as EmailLog);
     });
     // Sort emails by timestamp descending
     emails.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
@@ -397,8 +395,8 @@ export async function clearEmailLogs(): Promise<void> {
   try {
     const snap = await getDocs(collection(db, path));
     const batch = writeBatch(db);
-    snap.forEach((doc) => {
-      batch.delete(doc.ref);
+    snap.forEach((docSnap) => {
+      batch.delete(docSnap.ref);
     });
     await batch.commit();
   } catch (error) {
